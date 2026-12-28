@@ -1,235 +1,331 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>그로잉살롱 리뷰 도우미</title>
 <style>
   :root {
     --bg: #FBF8F4;
     --surface: #FFFFFF;
-    --surface-soft: #F3EEF8;
-    --plum: #5E437A;
-    --plum-dark: #241930;
-    --plum-hover: #4C3564;
-    --muted: #6C6278;
-    --border: #E5DDEC;
-    --gold-bg: #FFF5E2;
-    --gold-text: #8A5A12;
-    --gold-border: #EFD6A7;
-    --ok-bg: #EDF7F1;
-    --ok-text: #1F6B41;
+    --text: #241930;
+    --muted: #655973;
+    --border: #E3DAEC;
+    --plum: #4A2C6B;
+    --plum-deep: #2C1844;
+    --plum-soft: #F3EEF9;
+    --pink: #D9406B;
+    --pink-soft: #FDF0F4;
+    --gold: #FFCA4B;
+    --radius: 16px;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-    color: var(--plum-dark);
-    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    line-height: 1.5;
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
   }
+
   body {
-    padding: 20px 16px calc(36px + env(safe-area-inset-bottom));
-  }
-  .wrap {
-    max-width: 540px;
-    margin: 0 auto;
-  }
-  .hero {
-    text-align: center;
-    padding: 12px 4px 18px;
-  }
-  .event-pill {
-    display: inline-block;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: var(--gold-bg);
-    border: 1px solid var(--gold-border);
-    color: var(--gold-text);
-    font-size: 13px;
-    font-weight: 700;
-    margin-bottom: 12px;
-  }
-  h1 {
     margin: 0;
-    font-size: 26px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
+  }
+
+  .header {
+    background: var(--plum);
+    color: #FFFFFF;
+    padding: 24px 20px 22px;
+    border-bottom: 4px solid var(--gold);
+    text-align: center;
+  }
+
+  .header .brand {
+    font-family: "Hahmlet", Georgia, serif;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    opacity: 0.9;
+    margin-bottom: 6px;
+  }
+
+  .header h1 {
+    margin: 0;
+    font-size: 23px;
     font-weight: 800;
     letter-spacing: -0.02em;
-    color: var(--plum-dark);
   }
-  .hero p {
-    margin: 8px 0 0;
-    font-size: 15px;
-    color: var(--muted);
+
+  .header p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: #FFE7A6;
+    font-weight: 500;
   }
+
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 18px 16px 24px;
+  }
+
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 20px;
+    border-radius: var(--radius);
     padding: 18px 16px;
     margin-bottom: 14px;
   }
-  .step-title {
+
+  .sec-head {
     display: flex;
-    align-items: center;
+    align-items: baseline;
+    justify-content: space-between;
     gap: 8px;
-    margin: 0 0 12px;
-    font-size: 16px;
-    font-weight: 800;
-    color: var(--plum-dark);
-  }
-  .step-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--surface-soft);
-    color: var(--plum);
-    font-size: 13px;
-    font-weight: 800;
-    flex-shrink: 0;
-  }
-  .step-hint {
-    margin-left: auto;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .chip {
-    min-height: 44px;
-    padding: 10px 15px;
-    border-radius: 12px;
-    border: 1.5px solid var(--border);
-    background: #FFFFFF;
-    color: var(--plum-dark);
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .chip:active { transform: scale(0.97); }
-  .chip.selected {
-    background: var(--plum);
-    border-color: var(--plum);
-    color: #FFFFFF;
-  }
-  .chip.selected::before {
-    content: "✓";
-    font-weight: 800;
-  }
-  .chip-grid-2 {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .chip-grid-2 .chip {
-    justify-content: center;
-  }
-  .note-input {
-    width: 100%;
-    min-height: 46px;
-    padding: 11px 14px;
-    border-radius: 12px;
-    border: 1.5px solid var(--border);
-    font-family: inherit;
-    font-size: 15px;
-    color: var(--plum-dark);
-    background: #FCFAFE;
-  }
-  .note-input:focus {
-    outline: none;
-    border-color: var(--plum);
-    background: #FFFFFF;
-  }
-  .btn-main {
-    width: 100%;
-    min-height: 54px;
-    border: none;
-    border-radius: 16px;
-    background: var(--plum);
-    color: #FFFFFF;
-    font-family: inherit;
-    font-size: 17px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: transform 0.08s ease, background 0.15s ease;
     margin-bottom: 12px;
   }
-  .btn-main:active { transform: scale(0.985); background: var(--plum-hover); }
-  .result-card {
-    display: none;
-    background: var(--surface);
-    border: 2px solid var(--plum);
-    border-radius: 20px;
-    padding: 18px 16px;
-    margin-bottom: 14px;
+
+  .sec-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--plum-deep);
+    margin: 0;
   }
-  .result-card.show { display: block; }
-  .result-meta {
+
+  .sec-hint {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  @media (min-width: 520px) {
+    .grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .opt {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    font-size: 13px;
+    gap: 8px;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+  }
+
+  .opt:active {
+    transform: scale(0.985);
+  }
+
+  .opt input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  .opt .box {
+    font-size: 19px;
+    line-height: 1;
+    color: #9C91A8;
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .opt .lbl {
+    word-break: keep-all;
+  }
+
+  .opt.checked {
+    border-color: var(--plum);
+    background: var(--plum-soft);
+    color: var(--plum-deep);
     font-weight: 700;
+  }
+
+  .opt.checked .box {
     color: var(--plum);
   }
-  .result-box {
-    width: 100%;
-    min-height: 165px;
-    padding: 14px;
-    border-radius: 14px;
+
+  .opt.tone.checked {
+    border-color: var(--pink);
+    background: var(--pink-soft);
+    color: #6B1732;
+  }
+
+  .opt.tone.checked .box {
+    color: var(--pink);
+  }
+
+  .opt input:focus-visible + .box {
+    outline: 2px solid var(--plum);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .summary-bar {
+    background: var(--plum-soft);
     border: 1px solid var(--border);
-    background: #FCFAFE;
-    color: var(--plum-dark);
-    font-family: inherit;
-    font-size: 15.5px;
-    line-height: 1.65;
-    resize: vertical;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+    color: var(--plum-deep);
   }
-  .result-box:focus {
-    outline: none;
-    border-color: var(--plum);
-  }
-  .action-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .btn-sub, .btn-link {
-    min-height: 48px;
-    border-radius: 13px;
-    border: 1.5px solid var(--border);
-    background: #FFFFFF;
-    color: var(--plum-dark);
-    font-family: inherit;
-    font-size: 14.5px;
+
+  .summary-bar strong {
     font-weight: 700;
-    cursor: pointer;
+  }
+
+  .warn {
+    display: none;
+    background: #FFF2F4;
+    border: 1px solid #F2BCC9;
+    color: #8F1D3C;
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .warn.show {
+    display: block;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    min-height: 52px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    border: none;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
     text-decoration: none;
-    padding: 0 10px;
+    transition: opacity 0.14s ease, transform 0.08s ease;
+    font-family: inherit;
   }
-  .btn-sub.primary, .btn-link.primary {
+
+  .btn:active {
+    transform: scale(0.985);
+  }
+
+  .btn-primary {
+    flex: 1;
     background: var(--plum);
-    border-color: var(--plum);
     color: #FFFFFF;
   }
+
+  .btn-reset {
+    background: #FFFFFF;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+    font-weight: 700;
+    min-width: 84px;
+  }
+
+  .result-card {
+    display: none;
+    margin-top: 16px;
+  }
+
+  .result-card.show {
+    display: block;
+  }
+
+  .meta-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .pill {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--plum-deep);
+    background: var(--plum-soft);
+    border-radius: 999px;
+    padding: 4px 10px;
+  }
+
+  .pill.pink {
+    color: #7D1B39;
+    background: var(--pink-soft);
+  }
+
+  textarea.review-box {
+    width: 100%;
+    min-height: 196px;
+    padding: 14px;
+    border: 1.5px solid var(--plum);
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.65;
+    resize: vertical;
+    font-family: inherit;
+  }
+
+  .action-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 12px;
+  }
+
+  .btn-sub {
+    background: #FFFFFF;
+    color: var(--plum-deep);
+    border: 1.5px solid var(--plum);
+    font-size: 14.5px;
+    font-weight: 700;
+    min-height: 46px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-copy {
+    background: var(--pink);
+    color: #FFFFFF;
+    border: none;
+    font-size: 14.5px;
+    font-weight: 800;
+    min-height: 46px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
   .btn-naver {
     display: flex;
     align-items: center;
@@ -237,347 +333,480 @@
     width: 100%;
     min-height: 50px;
     margin-top: 10px;
-    border-radius: 14px;
+    border-radius: 12px;
     background: #03C75A;
     color: #FFFFFF;
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 800;
     text-decoration: none;
   }
-  .toast {
+
+  .copy-msg {
     display: none;
-    margin-top: 10px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: var(--ok-bg);
-    color: var(--ok-text);
-    font-size: 14px;
+    margin-top: 8px;
+    font-size: 13.5px;
     font-weight: 700;
+    color: var(--plum);
     text-align: center;
   }
-  .toast.show { display: block; }
-  .err {
-    display: none;
-    margin-bottom: 10px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: #FDECEC;
-    color: #9A2C2C;
-    font-size: 14px;
-    font-weight: 700;
-    text-align: center;
+
+  .copy-msg.show {
+    display: block;
   }
-  .err.show { display: block; }
-  .footer-note {
+
+  .footnote {
     text-align: center;
     font-size: 12.5px;
     color: var(--muted);
-    margin-top: 8px;
-    padding: 0 8px;
+    margin-top: 14px;
+    line-height: 1.5;
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="hero">
-    <div class="event-pill">뽑기 리뷰 이벤트 · 시술자리 바로 참여</div>
-    <h1>그로잉살롱 리뷰 도우미</h1>
-    <p>체크만 톡톡 누르면 자연스러운 후기 문장을 만들어 드려요</p>
-  </header>
 
-  <section class="card">
-    <h2 class="step-title"><span class="step-num">1</span>담당 디자이너 <span class="step-hint">1명 선택</span></h2>
-    <div class="chip-grid-2" id="designers">
-      <button type="button" class="chip" data-val="현빈 원장">현빈 원장</button>
-      <button type="button" class="chip" data-val="조은 실장">조은 실장</button>
-      <button type="button" class="chip" data-val="이서 디자이너">이서 디자이너</button>
-      <button type="button" class="chip" data-val="빛나 디자이너">빛나 디자이너</button>
+<header class="header">
+  <div class="brand">GROWING SALON · SEJONG</div>
+  <h1>그로잉살롱 리뷰 도우미</h1>
+  <p>항목을 눌러 체크하시면 자연스러운 존댓말 후기를 바로 만들어 드려요</p>
+</header>
+
+<main class="wrap">
+
+  <section class="card" aria-labelledby="sec-designer">
+    <div class="sec-head">
+      <h2 class="sec-title" id="sec-designer">1. 디자이너</h2>
+      <span class="sec-hint">1명 선택</span>
     </div>
+    <div class="grid cols-3" id="group-designer"></div>
   </section>
 
-  <section class="card">
-    <h2 class="step-title"><span class="step-num">2</span>오늘 받은 시술 <span class="step-hint">복수 선택 가능</span></h2>
-    <div class="chips" id="services">
-      <button type="button" class="chip" data-val="커트">커트</button>
-      <button type="button" class="chip" data-val="레이어드컷">레이어드컷</button>
-      <button type="button" class="chip" data-val="다운펌">다운펌</button>
-      <button type="button" class="chip" data-val="펌·웨이브">펌·웨이브</button>
-      <button type="button" class="chip" data-val="염색">염색</button>
-      <button type="button" class="chip" data-val="클리닉">클리닉</button>
-      <button type="button" class="chip" data-val="남자 커트·펌">남자 커트·펌</button>
+  <section class="card" aria-labelledby="sec-service">
+    <div class="sec-head">
+      <h2 class="sec-title" id="sec-service">2. 시술</h2>
+      <span class="sec-hint">복수 선택 가능</span>
     </div>
+    <div class="grid cols-3" id="group-services"></div>
   </section>
 
-  <section class="card">
-    <h2 class="step-title"><span class="step-num">3</span>좋았던 점 <span class="step-hint">복수 체크</span></h2>
-    <div class="chips" id="points">
-      <button type="button" class="chip" data-val="style">원하는 스타일로 잘해줘요</button>
-      <button type="button" class="chip" data-val="kind">친절해요</button>
-      <button type="button" class="chip" data-val="detail">시술이 꼼꼼해요</button>
-      <button type="button" class="chip" data-val="consult">스타일 추천을 잘해줘요</button>
-      <button type="button" class="chip" data-val="care">손질법을 잘 알려줘요</button>
-      <button type="button" class="chip" data-val="men">남자 머리를 잘해요</button>
-      <button type="button" class="chip" data-val="parking">주차가 편해요</button>
-      <button type="button" class="chip" data-val="price">가격이 투명해요</button>
+  <section class="card" aria-labelledby="sec-pros">
+    <div class="sec-head">
+      <h2 class="sec-title" id="sec-pros">3. 장점</h2>
+      <span class="sec-hint">복수 선택 가능</span>
     </div>
+    <div class="grid" id="group-pros"></div>
   </section>
 
-  <section class="card">
-    <h2 class="step-title"><span class="step-num">4</span>추가 한마디 <span class="step-hint">선택</span></h2>
-    <input type="text" id="extraNote" class="note-input" placeholder="예: 샴푸실이 편했어요 / 앞머리 길이 딱 좋아요" maxlength="80">
+  <section class="card" aria-labelledby="sec-tone">
+    <div class="sec-head">
+      <h2 class="sec-title" id="sec-tone">4. 말투</h2>
+      <span class="sec-hint">1가지 선택</span>
+    </div>
+    <div class="grid cols-3" id="group-tone"></div>
   </section>
 
-  <div class="err" id="errBox">디자이너, 시술, 좋았던 점을 하나 이상 선택해 주세요.</div>
-  <button type="button" class="btn-main" id="generateBtn">리뷰 문장 만들기</button>
+  <div class="summary-bar" id="summary-bar">
+    <strong>선택한 항목:</strong> 아직 선택된 항목이 없어요.
+  </div>
 
-  <section class="result-card" id="resultCard">
-    <div class="result-meta">
-      <span id="toneLabel">말투 적용됨</span>
-      <span id="charCount">0자</span>
+  <div class="warn" id="warn-box" role="alert"></div>
+
+  <div class="btn-row">
+    <button type="button" class="btn btn-primary" id="btn-generate">후기 작성하기</button>
+    <button type="button" class="btn btn-reset" id="btn-reset">초기화</button>
+  </div>
+
+  <section class="card result-card" id="result-card" aria-live="polite">
+    <div class="sec-head">
+      <h2 class="sec-title">작성된 후기</h2>
+      <span class="sec-hint">자유롭게 수정해서 올려 주세요</span>
     </div>
-    <textarea id="resultText" class="result-box" aria-label="생성된 리뷰 문장"></textarea>
-    <div class="action-row">
-      <button type="button" class="btn-sub" id="regenBtn">다른 말투로 다시</button>
-      <button type="button" class="btn-sub primary" id="copyBtn">전체 선택 · 복사</button>
+    <div class="meta-pills">
+      <span class="pill" id="pill-lines">0줄</span>
+      <span class="pill pink" id="pill-chars">0자 / 250자</span>
     </div>
-    <div class="toast" id="toastBox">전체 선택됐어요! 글씨를 길게 눌러 복사한 뒤 아래 초록 버튼 눌러 붙여넣기 하세요.</div>
-    <a class="btn-naver" href="https://map.naver.com/p/entry/place/1325084390" target="_blank" rel="noopener">네이버 리뷰 쓰러 가기</a>
-    <a class="btn-link" id="gptLink" href="https://chatgpt.com/" target="_blank" rel="noopener" style="width:100%; margin-top:8px;">ChatGPT로 문장 더 다듬기</a>
+    <textarea class="review-box" id="review-output" readonly aria-label="자동 생성된 후기"></textarea>
+    <div class="action-stack">
+      <button type="button" class="btn-sub" id="btn-regen">다른 문장으로</button>
+      <button type="button" class="btn-copy" id="btn-copy">전체 선택 · 복사</button>
+    </div>
+    <div class="copy-msg" id="copy-msg"></div>
+    <a class="btn-naver" href="https://map.naver.com/p/entry/place/1325084390" target="_blank" rel="noopener">네이버 리뷰 작성하러 가기</a>
   </section>
 
-  <p class="footer-note">
-    작성 완료 화면을 담당 디자이너에게 보여 주시면 계산 시 뽑기 1회 드려요.<br>
-    실제 방문 경험에 맞게 자유롭게 수정해서 올려 주세요.
+  <p class="footnote">
+    실제 방문 경험에 맞게 자유롭게 수정해 주세요.<br>
+    그로잉살롱 세종점 · 현빈원장 · 조은실장 · 이서 · 빛나 · 다나
   </p>
-</div>
+
+</main>
 
 <script>
-(function() {
-  var selectedDesigner = "";
-  var selectedServices = [];
-  var selectedPoints = [];
-  var lastToneIdx = -1;
+(function () {
+  "use strict";
 
-  function bindSingle(containerId, onChange) {
-    var btns = document.querySelectorAll("#" + containerId + " .chip");
-    btns.forEach(function(btn) {
-      btn.addEventListener("click", function() {
-        btns.forEach(function(b) { b.classList.remove("selected"); });
-        btn.classList.add("selected");
-        onChange(btn.getAttribute("data-val"));
-      });
-    });
-  }
+  var DESIGNERS = ["현빈원장", "조은실장", "이서", "빛나", "다나"];
+  var SERVICES = ["커트", "레이어드", "다운펌", "펌", "염색", "클리닉"];
+  var PROS = ["원하는스타일", "친절", "꼼꼼", "추천", "손질법", "남자머리", "주차편함", "투명가격"];
+  var TONES = ["30대존댓말", "담백한존댓말", "부드러운존댓말"];
 
-  function bindMulti(containerId, arr) {
-    var btns = document.querySelectorAll("#" + containerId + " .chip");
-    btns.forEach(function(btn) {
-      btn.addEventListener("click", function() {
-        var val = btn.getAttribute("data-val");
-        var idx = arr.indexOf(val);
-        if (idx >= 0) {
-          arr.splice(idx, 1);
-          btn.classList.remove("selected");
-        } else {
-          arr.push(val);
-          btn.classList.add("selected");
-        }
-      });
-    });
-  }
+  var BANNED = ["만족스럽습니다", "추천드립니다", "인생머리", "정성"];
 
-  bindSingle("designers", function(v) { selectedDesigner = v; });
-  bindMulti("services", selectedServices);
-  bindMulti("points", selectedPoints);
-
-  function pick(list) {
-    return list[Math.floor(Math.random() * list.length)];
-  }
-
-  function joinKorean(items) {
-    if (items.length === 1) return items[0];
-    if (items.length === 2) return items[0] + "랑 " + items[1];
-    return items.slice(0, -1).join(", ") + "랑 " + items[items.length - 1];
-  }
-
-  var pointPhrases = {
-    style: {
-      casual20: ["말한 느낌 그대로 딱 잡아줘서 거울 보자마자 기분 좋았어", "사진 보여드린 분위기랑 거의 똑같이 나와서 진짜 맘에 들었어"],
-      polite30: ["원했던 분위기랑 결을 정확하게 맞춰 주셔서 결과물이 마음에 들었어요", "막연하게 말씀드렸는데도 원하는 느낌으로 잘 잡아 주셨어요"],
-      calmMan: ["원하던 기장이랑 실루엣 그대로 깔끔하게 떨어졌습니다", "요청한 부분 놓치지 않고 딱 맞게 정리해 주셨습니다"],
-      warmChat: ["제가 고민하던 부분 딱 캐치해서 원하는 스타일로 예쁘게 뽑아 주셨어요", "말씀드린 거 이상으로 자연스럽게 잘 나와서 계속 거울 보게 되네요"]
-    },
-    kind: {
-      casual20: ["분위기 편해서 앉아 있는 내내 전혀 어색하지 않았어", "말 걸 때도 부담 없고 친절해서 기분 좋게 있다 왔어"],
-      polite30: ["응대가 차분하고 친절하셔서 시술 내내 편하게 쉬다 왔어요", "불편한 점 없는지 계속 신경 써 주셔서 감사했어요"],
-      calmMan: ["과하게 부담 주지 않고 편하게 응대해 주셔서 좋았습니다", "처음부터 끝까지 친절해서 편하게 시술받았습니다"],
-      warmChat: ["들어가자마자 밝게 맞아 주셔서 시작부터 기분이 좋았어요", "시술하는 동안 세심하게 챙겨 주셔서 마음이 편안했어요"]
-    },
-    detail: {
-      casual20: ["대충 넘어가는 거 없이 끝선까지 하나하나 꼼꼼하게 봐주더라", "시간 들여가면서 디테일하게 손봐줘서 완성도가 달랐어"],
-      polite30: ["모발 상태 체크부터 마무리까지 급하지 않고 꼼꼼하게 진행해 주셨어요", "작은 부분까지 세심하게 확인해 주셔서 믿고 맡길 수 있었어요"],
-      calmMan: ["대충 빨리 끝내지 않고 디테일까지 꼼꼼하게 봐주셨습니다", "옆머리랑 뒷라인 정리까지 깔끔하게 마무리해 주셨습니다"],
-      warmChat: ["한 올 한 올 신경 써서 꼼꼼하게 해 주시는 게 느껴졌어요", "중간중간 꼼꼼히 체크해 주셔서 마무리까지 정말 깔끔했어요"]
-    },
-    consult: {
-      casual20: ["어울릴지 고민됐는데 얼굴형 보고 딱 맞는 걸로 추천해줘서 도움 됐어", "무조건 하라는 게 아니라 나한테 맞는 쪽으로 솔직하게 알려줘서 좋았어"],
-      polite30: ["얼굴형이랑 모질에 맞춰 현실적으로 잘 어울리는 스타일을 추천해 주셨어요", "고민이 많았는데 장단점을 쉽게 설명해 주셔서 고르기 편했어요"],
-      calmMan: ["두상에 맞는 기장이랑 방향을 명확하게 추천해 주셔서 결정하기 쉬웠습니다", "불필요한 시술 권유 없이 잘 맞는 것만 추천해 주셨습니다"],
-      warmChat: ["제 머릿결이랑 평소 습관까지 물어보시더니 딱 맞는 디자인을 추천해 주셨어요", "고민하던 스타일을 시원하게 정리해 주셔서 속이 다 후련했어요"]
-    },
-    care: {
-      casual20: ["집에서 말리는 법도 어렵지 않게 알려줘서 다음 날도 그대로 될 듯", "드라이 팁까지 콕 집어줘서 혼자 손질하기 훨씬 편할 것 같아"],
-      polite30: ["평소 집에서 3분 만에 손질하는 방법을 쉽게 알려 주셔서 실용적이었어요", "말리는 방향이랑 제품 쓰는 팁까지 꼼꼼히 설명해 주셨어요"],
-      calmMan: ["집에서 털어 말리고 손질하는 법을 간단명료하게 알려 주셨습니다", "아침에 손질하기 편하게 방법까지 짚어 주셔서 도움이 됐습니다"],
-      warmChat: ["미용실 다녀온 다음 날이 늘 걱정인데 말리는 팁을 쉽게 알려 주셨어요", "손질하는 순서랑 팁까지 다정하게 알려 주셔서 정말 유익했어요"]
-    },
-    men: {
-      casual20: ["남자 머리 핏 진짜 깔끔하게 잘 떨어져서 여기 정착할 듯", "옆머리 뜨는 거 딱 눌려서 인상 자체가 정리된 느낌이야"],
-      polite30: ["남자 헤어 라인과 볼륨 밸런스를 정말 깔끔하게 잘 잡아 주셨어요", "다운펌이랑 커트 핏이 과하지 않고 자연스러워서 좋았어요"],
-      calmMan: ["남자 머리 잘하는 곳답게 라인이랑 볼륨 정리가 확실합니다", "뜨는 옆머리랑 윗머리 밸런스를 깔끔하게 잡아 주셨습니다"],
-      warmChat: ["남자 머리 스타일을 센스 있게 잡아 주셔서 전체적으로 깔끔해 보였어요", "과하지 않으면서 단정한 핏으로 잘 나와서 정말 좋았습니다"]
-    },
-    parking: {
-      casual20: ["건물 지하주차장 넓어서 차 끌고 오기 진짜 편했어", "주차 스트레스 없어서 부담 없이 오기 딱 좋음"],
-      polite30: ["세종중앙타운 지하주차장이 넓어서 자차로 방문하기 정말 편했어요", "시술 후 주차 등록도 바로 해 주셔서 이동할 때 수월했어요"],
-      calmMan: ["지하주차장이 넓어 주차 때문에 번거롭지 않아 좋았습니다", "접근성이랑 주차 여건이 좋아 재방문하기 편할 것 같습니다"],
-      warmChat: ["세종에서 주차 편한 곳 찾기가 은근 어려운데 여긴 주차장이 넉넉해서 좋았어요", "주차 걱정 없이 여유롭게 다녀올 수 있어서 편했어요"]
-    },
-    price: {
-      casual20: ["시술 전에 금액 먼저 딱 알려줘서 계산할 때 놀랄 일 없어서 좋았어", "괜한 추가금 걱정 없이 미리 안내해줘서 맘 편했어"],
-      polite30: ["시술 전에 금액을 미리 안내해 주셔서 안심하고 받을 수 있었어요", "투명하게 가격을 설명해 주셔서 신뢰가 갔어요"],
-      calmMan: ["시술 전 비용 안내가 명확해 추가 결제 부담 없이 진행했습니다", "사전에 가격을 투명하게 알려 주셔서 깔끔했습니다"],
-      warmChat: ["미리 금액을 다 알려 주시고 진행하셔서 마음 편하게 시술받았어요", "설명도 정확하고 가격도 투명해서 믿고 올 수 있을 것 같아요"]
-    }
+  // Internal state (kept while user interacts; nothing invented if unselected)
+  var state = {
+    designer: "",
+    services: [],
+    pros: [],
+    tone: "",
+    variant: 0
   };
 
-  var tones = [
-    {
-      key: "casual20",
-      label: "20대 편한 구어체",
-      openings: [
-        function(d, s) { return "오랜만에 머리 좀 정리하려고 그로잉살롱 세종점 다녀왔어! 오늘은 " + d + "님한테 " + s + " 받았는데 생각보다 훨씬 잘 나왔네."; },
-        function(d, s) { return "세종 어진동 근처 미용실 찾다가 그로잉살롱 세종점 가봤거든. " + d + "님한테 " + s + " 받았는데 결과 진짜 괜찮다."; }
-      ],
-      closings: [
-        "다음에 머리 할 때도 고민 없이 또 여기로 올 것 같아. 세종에서 미용실 찾는 사람들한테도 슬쩍 추천해 두고 감.",
-        "전체적으로 군더더기 없이 깔끔해서 기분 전환 제대로 하고 나왔어. 머리 정리할 때 다시 들를 예정!"
-      ]
-    },
-    {
-      key: "polite30",
-      label: "30대 차분한 존댓말",
-      openings: [
-        function(d, s) { return "머리 손질이 너무 안 돼서 세종 어진동 그로잉살롱 세종점에 방문했어요. " + d + "님께 " + s + " 시술을 받았습니다."; },
-        function(d, s) { return "기존 머리가 무겁고 지저분해서 그로잉살롱 세종점에 예약하고 다녀왔어요. 담당은 " + d + "님이었고 " + s + " 진행했어요."; }
-      ],
-      closings: [
-        "전체적으로 상담부터 마무리까지 흐름이 매끄러워서 다음 방문 때도 다시 부탁드리려고요. 세종 어진동에서 편하게 다닐 미용실 찾으신다면 괜찮을 것 같아요.",
-        "과한 느낌 없이 데일리로 손질하기 좋게 마무리돼서 만족하며 돌아왔습니다. 다음에도 주기 맞춰 방문할 생각이에요."
-      ]
-    },
-    {
-      key: "calmMan",
-      label: "담백한 간결체",
-      openings: [
-        function(d, s) { return "세종 어진동 그로잉살롱 세종점에서 " + d + "님께 " + s + " 받았습니다."; },
-        function(d, s) { return "머리 정리할 시기가 돼서 그로잉살롱 세종점 방문했습니다. 오늘 " + d + "님께 " + s + " 진행했습니다."; }
-      ],
-      closings: [
-        "전반적으로 깔끔하고 편하게 시술받고 왔습니다. 다음에도 같은 곳으로 재방문할 계획입니다.",
-        "필요한 부분만 정확히 잘 다듬어 주셔서 괜찮았습니다. 세종 근처 미용실 찾으시면 한 번 가보셔도 좋을 듯합니다."
-      ]
-    },
-    {
-      key: "warmChat",
-      label: "다정한 후기체",
-      openings: [
-        function(d, s) { return "기분 전환 겸 머리하러 그로잉살롱 세종점에 다녀왔어요. 이번에는 " + d + "님께 " + s + " 받았는데 분위기도 좋고 기분까지 산뜻해졌네요."; },
-        function(d, s) { return "오랜만에 제대로 머리하고 싶어서 어진동 그로잉살롱 세종점에 들렀어요. " + d + "님께 " + s + " 상담부터 차근차근 받아봤어요."; }
-      ],
-      closings: [
-        "집에 오는 길에도 계속 머릿결 만져보게 되네요. 다음에 머리 길러서도 또 방문하려고요. 편하게 다닐 세종 미용실로 기억해 둘 곳이에요!",
-        "시간이 훅 지나갈 만큼 편하게 받고 왔어요. 주변에서 세종 미용실 물어보면 알려주고 싶은 곳이네요."
-      ]
-    }
-  ];
-
-  function buildReview() {
-    var errBox = document.getElementById("errBox");
-    if (!selectedDesigner || selectedServices.length === 0 || selectedPoints.length === 0) {
-      errBox.classList.add("show");
-      return;
-    }
-    errBox.classList.remove("show");
-
-    // Rotate tone every time
-    var toneIdx = Math.floor(Math.random() * tones.length);
-    if (toneIdx === lastToneIdx) toneIdx = (toneIdx + 1) % tones.length;
-    lastToneIdx = toneIdx;
-    var tone = tones[toneIdx];
-
-    var svcStr = joinKorean(selectedServices);
-    var lines = [];
-    lines.push(pick(tone.openings)(selectedDesigner, svcStr));
-
-    // Add selected points (limit phrasing variety nicely, all included up to 4 cleanly)
-    var pts = selectedPoints.slice();
-    var bodySentences = pts.map(function(k) {
-      return pick(pointPhrases[k][tone.key]) + ".";
-    });
-    if (bodySentences.length > 2) {
-      lines.push(bodySentences.slice(0, 2).join(" "));
-      lines.push(bodySentences.slice(2).join(" "));
-    } else {
-      lines.push(bodySentences.join(" "));
-    }
-
-    var extra = document.getElementById("extraNote").value.trim();
-    if (extra) {
-      if (tone.key === "calmMan") lines.push("추가로 " + extra + (extra.endsWith(".") ? "" : "."));
-      else lines.push(extra + (extra.endsWith(".") || extra.endsWith("!") || extra.endsWith("요") ? "" : " :)"));
-    }
-
-    lines.push(pick(tone.closings));
-
-    var text = lines.join("\n\n");
-    var box = document.getElementById("resultText");
-    box.value = text;
-    document.getElementById("toneLabel").textContent = tone.label + " 적용됨";
-    document.getElementById("charCount").textContent = text.replace(/\s/g, "").length + "자 (공백 제외)";
-
-    // Also prepare ChatGPT polish link
-    var gptPrompt = "아래 네이버 미용실 리뷰 초안을 내용은 유지하되 '" + tone.label + "'로 더 자연스럽고 실제 손님이 쓴 것처럼 다듬어줘. '만족스럽습니다·추천드립니다·인생머리·정성'·과한 이모지 금지.\n\n" + text;
-    document.getElementById("gptLink").setAttribute("href", "https://chatgpt.com/?q=" + encodeURIComponent(gptPrompt));
-
-    var card = document.getElementById("resultCard");
-    card.classList.add("show");
-    document.getElementById("toastBox").classList.remove("show");
-    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  function displayDesigner(name) {
+    if (name === "현빈원장") return "현빈 원장님";
+    if (name === "조은실장") return "조은 실장님";
+    return name + " 디자이너님";
   }
 
-  document.getElementById("generateBtn").addEventListener("click", buildReview);
-  document.getElementById("regenBtn").addEventListener("click", buildReview);
+  function joinList(arr) {
+    return arr.join(", ");
+  }
 
-  document.getElementById("resultText").addEventListener("input", function() {
-    document.getElementById("charCount").textContent = this.value.replace(/\s/g, "").length + "자 (공백 제외)";
+  function buildGroup(containerId, items, type, groupName, extraClass) {
+    var box = document.getElementById(containerId);
+    box.innerHTML = "";
+    items.forEach(function (item) {
+      var label = document.createElement("label");
+      label.className = "opt" + (extraClass ? " " + extraClass : "");
+      label.setAttribute("data-value", item);
+
+      var input = document.createElement("input");
+      input.type = type;
+      input.name = groupName;
+      input.value = item;
+
+      var mark = document.createElement("span");
+      mark.className = "box";
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = "☐";
+
+      var text = document.createElement("span");
+      text.className = "lbl";
+      text.textContent = item;
+
+      label.appendChild(input);
+      label.appendChild(mark);
+      label.appendChild(text);
+
+      input.addEventListener("change", function () {
+        if (type === "radio") {
+          state[groupName] = input.value;
+        } else {
+          var list = state[groupName];
+          var idx = list.indexOf(item);
+          if (input.checked && idx === -1) {
+            list.push(item);
+          } else if (!input.checked && idx !== -1) {
+            list.splice(idx, 1);
+          }
+        }
+        syncUI();
+      });
+
+      box.appendChild(label);
+    });
+  }
+
+  function syncGroupUI(containerId, selected) {
+    var labels = document.getElementById(containerId).querySelectorAll(".opt");
+    labels.forEach(function (label) {
+      var val = label.getAttribute("data-value");
+      var input = label.querySelector("input");
+      var mark = label.querySelector(".box");
+      var isOn = Array.isArray(selected) ? selected.indexOf(val) !== -1 : selected === val;
+      input.checked = isOn;
+      label.classList.toggle("checked", isOn);
+      mark.textContent = isOn ? "☑" : "☐";
+    });
+  }
+
+  function syncUI() {
+    syncGroupUI("group-designer", state.designer);
+    syncGroupUI("group-services", state.services);
+    syncGroupUI("group-pros", state.pros);
+    syncGroupUI("group-tone", state.tone);
+
+    var parts = [];
+    if (state.designer) parts.push("디자이너: " + state.designer);
+    if (state.services.length) parts.push("시술: " + joinList(state.services));
+    if (state.pros.length) parts.push("장점: " + joinList(state.pros));
+    if (state.tone) parts.push("말투: " + state.tone);
+
+    var summary = document.getElementById("summary-bar");
+    if (parts.length === 0) {
+      summary.innerHTML = "<strong>선택한 항목:</strong> 아직 선택된 항목이 없어요.";
+    } else {
+      summary.innerHTML = "<strong>선택한 항목:</strong> " + parts.join(" · ");
+    }
+
+    document.getElementById("warn-box").classList.remove("show");
+  }
+
+  function pick(arr, v) {
+    return arr[Math.abs(v) % arr.length];
+  }
+
+  // Strictly maps ONLY selected pros into short polite clauses (no invented items!)
+  function prosPhrase(key, tone, v) {
+    if (tone === "담백한존댓말") {
+      var mapB = {
+        "원하는스타일": ["원하던 스타일이 잘 나왔습니다.", "원하는 느낌으로 마무리되었습니다."],
+        "친절": ["응대가 친절했습니다.", "편안하게 응대해 주셨습니다."],
+        "꼼꼼": ["시술 과정이 꼼꼼했습니다.", "세심하게 봐 주셨습니다."],
+        "추천": ["어울리는 방향을 잘 추천해 주셨습니다.", "잘 맞는 스타일을 제안해 주셨습니다."],
+        "손질법": ["집에서 손질하는 법을 알려 주셨습니다.", "관리 방법을 알기 쉽게 설명해 주셨습니다."],
+        "남자머리": ["남자머리 라인도 깔끔하게 잡혔습니다.", "남자머리 완성도가 좋았습니다."],
+        "주차편함": ["주차하기가 편했습니다.", "주차 공간 이용이 수월했습니다."],
+        "투명가격": ["가격 안내가 투명했습니다.", "미리 비용을 안내해 주셨습니다."]
+      };
+      return pick(mapB[key], v);
+    }
+    if (tone === "부드러운존댓말") {
+      var mapC = {
+        "원하는스타일": ["원하던 분위기로 예쁘게 나왔어요.", "생각했던 스타일 그대로 완성됐어요."],
+        "친절": ["내내 친절하게 챙겨 주셔서 편했어요.", "따뜻하게 응대해 주셔서 좋았어요."],
+        "꼼꼼": ["하나하나 꼼꼼하게 봐 주셨어요.", "끝까지 세심하게 신경 써 주셨어요."],
+        "추천": ["잘 어울릴 스타일을 편하게 추천해 주셨어요.", "제게 맞는 방향을 잘 짚어 주셨어요."],
+        "손질법": ["집에서 손질하는 팁도 다정하게 알려 주셨어요.", "혼자서도 관리할 수 있게 알려 주셨어요."],
+        "남자머리": ["남자머리 느낌도 자연스럽게 잘 살아났어요.", "남자머리 스타일도 깔끔하게 나왔어요."],
+        "주차편함": ["주차도 편해서 다녀오기 좋았어요.", "차 가져가도 주차가 수월했어요."],
+        "투명가격": ["가격을 미리 투명하게 알려 주셔서 안심됐어요.", "비용 안내가 깔끔해서 마음이 놓였어요."]
+      };
+      return pick(mapC[key], v);
+    }
+    // 30대존댓말
+    var mapA = {
+      "원하는스타일": ["원하던 스타일로 잘 잡혔어요.", "생각한 느낌대로 마무리됐어요."],
+      "친절": ["처음부터 끝까지 친절하셨어요.", "편하게 응대해 주셔서 좋았어요."],
+      "꼼꼼": ["시술을 꼼꼼하게 진행해 주셨어요.", "중간중간 세세하게 체크해 주셨어요."],
+      "추천": ["어울리는 스타일을 잘 추천해 주셨어요.", "고민에 맞게 제안해 주셔서 도움됐어요."],
+      "손질법": ["집에서 손질하는 방법도 알려 주셨어요.", "평소 관리 팁까지 챙겨 주셨어요."],
+      "남자머리": ["남자머리도 깔끔하게 잘 나왔어요.", "남자머리 라인이 자연스러웠어요."],
+      "주차편함": ["주차하기 편해서 방문하기 좋았어요.", "주차가 수월한 점도 편했어요."],
+      "투명가격": ["가격을 미리 투명하게 안내해 주셨어요.", "비용 설명이 명확해서 좋았어요."]
+    };
+    return pick(mapA[key], v);
+  }
+
+  function hasBanned(text) {
+    for (var i = 0; i < BANNED.length; i++) {
+      if (text.indexOf(BANNED[i]) !== -1) return true;
+    }
+    return false;
+  }
+
+  function generateReview() {
+    var d = displayDesigner(state.designer);
+    var svc = state.services.join(", ");
+    var tone = state.tone;
+    var v = state.variant;
+    var pros = state.pros;
+
+    // Order strictly: 방문 → 시술 → 결과 → 추천 (6~8 lines, <= 250 chars)
+    var lines = [];
+
+    if (tone === "담백한존댓말") {
+      lines.push(pick([
+        "그로잉살롱 세종점에 방문했습니다.",
+        "세종 어진동 그로잉살롱에 다녀왔습니다."
+      ], v));
+      lines.push(d + "께 " + svc + " 시술을 받았습니다.");
+    } else if (tone === "부드러운존댓말") {
+      lines.push(pick([
+        "그로잉살롱 세종점에 다녀왔어요.",
+        "이번에 그로잉살롱 세종점을 방문했어요."
+      ], v));
+      lines.push(d + "께 " + svc + " 시술을 받았어요.");
+    } else {
+      lines.push(pick([
+        "그로잉살롱 세종점에 다녀왔어요.",
+        "그로잉살롱 세종점 방문 후기 남깁니다."
+      ], v));
+      lines.push(d + "께 " + svc + " 시술을 받았습니다.");
+    }
+
+    // Add selected pros ONLY (split cleanly so total stays 6~8 lines & <= 250 chars)
+    if (pros.length > 0) {
+      pros.slice(0, 4).forEach(function (p, i) {
+        lines.push(prosPhrase(p, tone, v + i));
+      });
+    } else {
+      if (tone === "담백한존댓말") {
+        lines.push("무리 없이 편안하게 시술받았습니다.");
+        lines.push("마무리까지 깔끔하게 진행되었습니다.");
+      } else {
+        lines.push("편안한 분위기에서 시술을 마쳤어요.");
+        lines.push("전체적으로 깔끔하게 마무리됐어요.");
+      }
+    }
+
+    // Result line (if fewer than 5 lines so far)
+    if (lines.length < 5) {
+      if (tone === "담백한존댓말") {
+        lines.push("시술 후 전체적인 밸런스가 깔끔했습니다.");
+      } else if (tone === "부드러운존댓말") {
+        lines.push("마무리 후 거울을 보니 기분이 한결 좋았어요.");
+      } else {
+        lines.push("마무리된 모습이 전반적으로 자연스러웠어요.");
+      }
+    }
+
+    // Extra concise pros merged if user picked more than 4
+    if (pros.length > 4) {
+      var rest = pros.slice(4);
+      if (tone === "담백한존댓말") {
+        lines.push(joinList(rest) + " 부분도 괜찮았습니다.");
+      } else {
+        lines.push(joinList(rest) + " 부분도 좋았어요.");
+      }
+    }
+
+    // Ensure at least 5 lines before recommendation so final is 6~8 lines
+    while (lines.length < 5) {
+      if (tone === "담백한존댓말") {
+        lines.push("마무리 상태가 단정했습니다.");
+      } else {
+        lines.push("전체적으로 깔끔한 느낌이었어요.");
+      }
+    }
+
+    // Recommendation / closing line (no banned words!)
+    if (tone === "담백한존댓말") {
+      lines.push(pick([
+        "세종에서 미용실을 찾으신다면 참고해 보셔도 좋겠습니다.",
+        "다음에 시술이 필요할 때 다시 방문할 생각입니다."
+      ], v));
+    } else if (tone === "부드러운존댓말") {
+      lines.push(pick([
+        "근처 미용실 찾으시는 분께도 편하게 권해 보고 싶어요.",
+        "머리 할 때가 오면 또 들르고 싶은 곳이에요."
+      ], v));
+    } else {
+      lines.push(pick([
+        "세종에서 미용실 고민 중이시면 들러 보셔도 좋을 것 같아요.",
+        "다음에도 머리 할 때 다시 찾고 싶어요."
+      ], v));
+    }
+
+    // Guarantee <= 8 lines and <= 250 chars
+    if (lines.length > 8) {
+      var head = lines.slice(0, 6);
+      var merged = lines.slice(6, lines.length - 1).join(" ");
+      var tail = lines[lines.length - 1];
+      lines = head.concat([merged, tail]);
+    }
+
+    var text = lines.join("\n");
+
+    // Trim if somehow over 250 chars (preserving first 2 lines and last line)
+    while (text.length > 250 && lines.length > 6) {
+      lines.splice(lines.length - 2, 1);
+      text = lines.join("\n");
+    }
+    if (text.length > 250) {
+      text = text.slice(0, 249) + "…";
+    }
+
+    // Safety check against banned words
+    if (hasBanned(text)) {
+      BANNED.forEach(function (w) {
+        text = text.split(w).join("");
+      });
+    }
+
+    return {
+      text: text,
+      lineCount: text.split("\n").length,
+      charCount: text.length
+    };
+  }
+
+  function showWarn(msg) {
+    var box = document.getElementById("warn-box");
+    box.textContent = msg;
+    box.classList.add("show");
+  }
+
+  function renderResult() {
+    var out = generateReview();
+    document.getElementById("review-output").value = out.text;
+    document.getElementById("pill-lines").textContent = out.lineCount + "줄";
+    document.getElementById("pill-chars").textContent = out.charCount + "자 / 250자";
+    document.getElementById("result-card").classList.add("show");
+    document.getElementById("copy-msg").classList.remove("show");
+  }
+
+  document.getElementById("btn-generate").addEventListener("click", function () {
+    if (!state.designer) {
+      showWarn("디자이너를 1명 선택해 주세요.");
+      return;
+    }
+    if (state.services.length === 0) {
+      showWarn("시술을 1개 이상 선택해 주세요.");
+      return;
+    }
+    if (!state.tone) {
+      showWarn("원하시는 말투를 1가지 선택해 주세요.");
+      return;
+    }
+    document.getElementById("warn-box").classList.remove("show");
+    renderResult();
+    document.getElementById("result-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 
-  document.getElementById("copyBtn").addEventListener("click", function() {
-    var box = document.getElementById("resultText");
-    var toast = document.getElementById("toastBox");
-    box.focus();
-    box.select();
-    try { box.setSelectionRange(0, box.value.length); } catch (e) {}
-    var copied = false;
-    try { copied = document.execCommand("copy"); } catch (e) {}
-    toast.textContent = copied
-      ? "복사됐어요! 아래 초록 버튼 눌러 붙여넣기 하세요."
-      : "전체 선택됐어요! 글씨를 길게 눌러 복사한 뒤 아래 초록 버튼으로 이동해 주세요.";
-    toast.classList.add("show");
-    setTimeout(function() { toast.classList.remove("show"); }, 4000);
+  document.getElementById("btn-regen").addEventListener("click", function () {
+    state.variant += 1;
+    renderResult();
   });
+
+  document.getElementById("btn-copy").addEventListener("click", function () {
+    var ta = document.getElementById("review-output");
+    ta.focus();
+    ta.select();
+    if (ta.setSelectionRange) {
+      ta.setSelectionRange(0, ta.value.length);
+    }
+    var ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (e) {
+      ok = false;
+    }
+    var msg = document.getElementById("copy-msg");
+    msg.textContent = ok
+      ? "복사됐어요! 아래 버튼을 눌러 네이버 리뷰에 붙여 넣어 주세요."
+      : "전체 선택됐어요! 길게 눌러 '복사하기'를 선택해 주세요.";
+    msg.classList.add("show");
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", function () {
+    state.designer = "";
+    state.services = [];
+    state.pros = [];
+    state.tone = "";
+    state.variant = 0;
+    syncUI();
+    document.getElementById("result-card").classList.remove("show");
+    document.getElementById("copy-msg").classList.remove("show");
+  });
+
+  // Initialize controls
+  buildGroup("group-designer", DESIGNERS, "radio", "designer", "");
+  buildGroup("group-services", SERVICES, "checkbox", "services", "");
+  buildGroup("group-pros", PROS, "checkbox", "pros", "");
+  buildGroup("group-tone", TONES, "radio", "tone", "tone");
+  syncUI();
 })();
 </script>
+
 </body>
 </html>
