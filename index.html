@@ -555,67 +555,81 @@
     return arr[Math.abs(v) % arr.length];
   }
 
-  // Natural connective clause + ending pools (no repeated endings back-to-back!)
-  var PRO_MID = {
-    "원하는스타일": ["원하던 스타일이 딱 맞게 나와서", "생각했던 느낌대로 라인이 잡혀서", "원하는 분위기 그대로 마무리돼서"],
-    "친절": ["응대가 차분하고 친절하셔서", "부담 없이 편하게 대해 주셔서", "처음부터 끝까지 다정하게 챙겨 주셔서"],
-    "꼼꼼": ["중간중간 세세하게 봐 주셔서", "하나하나 꼼꼼하게 신경 써 주셔서", "디테일을 놓치지 않고 챙겨 주셔서"],
-    "추천": ["어울리는 방향을 잘 짚어 주셔서", "얼굴형이랑 모발에 맞게 제안해 주셔서", "고민되는 부분을 잘 추천해 주셔서"],
-    "손질법": ["집에서 손질하는 법도 쉽게 알려 주셔서", "드라이 팁까지 알기 쉽게 설명해 주셔서", "혼자 관리하기 편하게 방법을 챙겨 주셔서"],
-    "남자머리": ["남자머리 라인이 뜨는 곳 없이 깔끔하게 잡혀서", "남자머리 컷이랑 정리가 자연스럽게 나와서", "남자머리 핏이 탄탄하게 살아나서"],
-    "주차편함": ["건물 주차가 편해서", "주차 걱정 없이 방문하기 수월해서", "차 가져가기에도 주차가 편리해서"],
-    "투명가격": ["시술 전에 가격 안내가 투명해서", "비용 설명이 미리 명확하게 이뤄져서", "추가 비용 걱정 없이 깔끔하게 진행돼서"]
+  // Strictly collision-free Korean grammar slots:
+  // PRO_CONN always ends in ~고 (NEVER ~서!) so "<CONN>, <END>" never creates double ~서 collisions.
+  var PRO_CONN = {
+    "원하는스타일": ["원하던 스타일이 깔끔하게 나오고", "생각했던 느낌대로 라인이 잡히고"],
+    "친절": ["응대도 차분하고 친절하시고", "부담 없이 편하게 대해 주시고"],
+    "꼼꼼": ["상담부터 마무리까지 꼼꼼하게 봐 주시고", "시술 과정이 세심하고"],
+    "추천": ["얼굴형에 맞는 스타일을 잘 짚어 주시고", "어울리는 방향을 센스 있게 제안해 주시고"],
+    "손질법": ["집에서 손질하는 법도 쉽게 알려 주시고", "혼자 드라이할 때 팁까지 챙겨 주시고"],
+    "남자머리": ["남자머리 라인이 뜨는 곳 없이 깔끔하게 잡히고", "남자머리 컷이랑 정리가 자연스럽고"],
+    "주차편함": ["건물 주차도 편하고", "차 가져가기에도 주차가 수월하고"],
+    "투명가격": ["시술 전 가격 안내도 투명하고", "비용 설명도 미리 명확하게 해 주셔서"]
   };
+  // Keep 투명가격 safe with ~고 as well:
+  PRO_CONN["투명가격"] = ["시술 전 가격 안내도 투명하고", "비용 설명도 미리 깔끔하게 해 주시고"];
 
-  var PRO_END_NEUTRAL = {
-    "원하는스타일": ["원하던 스타일이 깔끔하게 나왔어요", "생각한 느낌대로 잘 잡혔네요", "라인이 생각보다 훨씬 자연스럽더라고요"],
-    "친절": ["응대가 친절해서 편하게 다녀왔어요", "부담 없이 편안한 분위기였네요", "내내 친절하셔서 쉬다 가는 기분이었어요"],
-    "꼼꼼": ["시술 과정이 정말 꼼꼼하더라고요", "중간중간 상태를 세심하게 봐 주셨어요", "마무리까지 신경 많이 써 주시는 게 느껴졌네요"],
-    "추천": ["어울리는 방향을 잘 추천해 주셨어요", "제게 맞는 스타일을 콕 짚어 주시네요", "고민되던 부분을 명쾌하게 제안해 주셨어요"],
-    "손질법": ["집에서 손질하는 법을 알기 쉽게 알려 주셨어요", "혼자 드라이할 때 팁도 유용하더라고요", "아침마다 쉽게 만질 수 있게 설명해 주셨네요"],
-    "남자머리": ["남자머리 라인이 정말 깔끔해요", "남자머리 핏이 자연스럽게 잘 떨어지더라고요", "뜨는 부분 없이 남자머리 정리가 잘 됐어요"],
-    "주차편함": ["주차하기가 편해서 방문이 수월했어요", "차 가져가도 주차 스트레스가 없더라고요", "주차 편한 것도 은근 큰 장점인 것 같아요"],
-    "투명가격": ["가격 안내가 투명해서 마음이 놓였어요", "시술 전 비용 설명이 깔끔하더라고요", "추가 비용 걱정 없이 편하게 받았네요"]
-  };
-
-  var PRO_END_CALM = {
-    "원하는스타일": ["원하던 스타일로 단정하게 나왔습니다", "생각한 느낌대로 잘 잡혔어요", "결과물이 군더더기 없이 깔끔하네요"],
-    "친절": ["응대가 친절해서 편하게 다녀왔어요", "부담 없는 분위기라 편안했습니다", "차분하고 친절하게 대해 주시네요"],
-    "꼼꼼": ["시술 과정이 꼼꼼했습니다", "마무리까지 세심하게 봐 주시더라고요", "디테일을 놓치지 않는 점이 좋았어요"],
-    "추천": ["어울리는 스타일을 잘 제안해 주셨어요", "모발에 맞는 방향을 정확히 짚어 주시네요", "고민되는 부분을 잘 추천해 주셨습니다"],
-    "손질법": ["집에서 손질하는 법도 잘 알려 주셨어요", "드라이 팁 설명이 간단명료하더라고요", "혼자 관리하기 편하게 안내해 주시네요"],
-    "남자머리": ["남자머리 라인이 깔끔하게 잡혔어요", "남자머리 완성도가 탄탄합니다", "뜨는 부분 없이 정리가 잘 됐네요"],
-    "주차편함": ["주차가 편해 방문이 수월했어요", "건물 주차 이용이 편리합니다", "차로 다녀오기도 무리 없더라고요"],
-    "투명가격": ["가격 안내가 투명했습니다", "시술 전 비용 설명이 명확했어요", "추가 비용 걱정 없이 깔끔하더라고요"]
-  };
-
-  var PRO_END_SHORT = {
-    "원하는스타일": ["원하던 스타일 그대로 나왔습니다", "결과물이 깔끔해요"],
-    "친절": ["응대가 친절해서 편했어요", "분위기도 편안했습니다"],
-    "꼼꼼": ["시술이 꼼꼼한 편이에요", "마무리까지 세심했습니다"],
-    "추천": ["어울리는 추천이 정확했어요", "맞춤 제안이 실용적입니다"],
-    "손질법": ["손질 팁 설명이 간단명료해요", "관리법까지 챙겨 주셨습니다"],
-    "남자머리": ["남자머리 라인이 깔끔해요", "컷·정리 완성도가 좋습니다"],
-    "주차편함": ["주차가 편해 접근성이 좋아요", "차량 방문도 수월했습니다"],
-    "투명가격": ["사전 가격 안내가 투명했어요", "비용 안내가 명확합니다"]
-  };
-
-  // Detect sentence ending family so no two consecutive sentences repeat the same ending
-  function endingKind(s) {
-    var t = s.trim().replace(/[.!?~…]+$/, "");
-    if (/(습니다|ㅂ니다|입니다)$/.test(t)) return "sumnida";
-    if (/(더라고요|더라구요)$/.test(t)) return "deorago";
-    if (/(네요|네용)$/.test(t)) return "neyo";
-    if (/(예요|이에요|고요|려고요|을게요|거예요|어요|아요|해요|였어요|됐어요|졌어요|주셨어요|왔어요|갔어요|봤어요)$/.test(t)) return "yo";
-    return "other";
-  }
-
-  function pickDifferentEnding(pool, prevKind, v) {
-    for (var i = 0; i < pool.length; i++) {
-      var cand = pool[(Math.abs(v) + i) % pool.length];
-      if (endingKind(cand) !== prevKind) return cand;
+  var PRO_CLAUSE_NO_SEO = {
+    "원하는스타일": {
+      yo: ["원하던 느낌이 자연스럽게 나왔어요", "생각한 스타일대로 잘 잡혔어요"],
+      neyo: ["원하던 스타일이 딱 맞게 나왔네요", "라인이 생각보다 훨씬 자연스럽네요"],
+      deorago: ["원하던 스타일이 깔끔하게 나오더라고요", "거울 보니까 생각한 느낌대로 잡혔더라고요"],
+      sumnida: ["원하던 스타일이 깔끔하게 나왔습니다", "생각한 느낌대로 단정하게 마무리됐습니다"]
+    },
+    "친절": {
+      yo: ["시술받는 내내 마음이 편했어요", "편안하게 쉬다 가는 기분이었어요"],
+      neyo: ["부담 없는 분위기라 정말 편하네요", "응대가 따뜻해서 기분 좋게 다녀왔네요"],
+      deorago: ["처음부터 끝까지 친절하셔서 편하더라고요", "응대가 편안해서 시간 가는 줄 몰랐더라고요"],
+      sumnida: ["응대가 차분하고 친절해 편안했습니다", "부담 없이 편한 분위기에서 다녀왔습니다"]
+    },
+    "꼼꼼": {
+      yo: ["중간중간 세심하게 봐 주셔서 든든했어요", "마무리까지 신경 많이 쓰신 게 느껴졌어요"],
+      neyo: ["하나하나 꼼꼼하게 챙겨 주시네요", "디테일을 놓치지 않으시는 게 보이네요"],
+      deorago: ["중간중간 상태를 세세하게 체크해 주시더라고요", "끝까지 꼼꼼하게 진행해 주시더라고요"],
+      sumnida: ["시술 과정이 전반적으로 꼼꼼했습니다", "마무리까지 세심하게 봐 주셨습니다"]
+    },
+    "추천": {
+      yo: ["어울리는 방향을 잘 짚어 주셔서 고르기 쉬웠어요", "제 모발에 맞는 스타일을 잘 추천해 주셨어요"],
+      neyo: ["고민되던 부분을 명쾌하게 제안해 주시네요", "평소 스타일에 맞게 잘 추천해 주시네요"],
+      deorago: ["잘 어울릴 쪽으로 콕 짚어 주시더라고요", "상담할 때 제안해 주신 방향이 딱 맞더라고요"],
+      sumnida: ["어울리는 스타일을 정확히 제안해 주셨습니다", "맞춤 추천이 실용적이었습니다"]
+    },
+    "손질법": {
+      yo: ["집에서 혼자 관리하기 훨씬 수월해요", "아침마다 쉽게 만질 수 있게 알려 주셨어요"],
+      neyo: ["손질 팁 설명이 간단명료해서 유용하네요", "드라이하는 법을 알기 쉽게 챙겨 주시네요"],
+      deorago: ["평소 손질하는 방법까지 자세히 알려 주시더라고요", "집에서 말리는 팁도 유용하더라고요"],
+      sumnida: ["집에서 손질하는 법을 알기 쉽게 안내해 주셨습니다", "관리 팁 설명이 명확했습니다"]
+    },
+    "남자머리": {
+      yo: ["남자머리 핏이 깔끔하게 살아났어요", "뜨는 부분 없이 정리가 잘 됐어요"],
+      neyo: ["남자머리 라인이 자연스럽게 떨어지네요", "컷이랑 정리가 깔끔하게 잘 나왔네요"],
+      deorago: ["남자머리 라인이 생각보다 훨씬 단정하더라고요", "관리하기 편하게 남자머리를 잘 잡아 주시더라고요"],
+      sumnida: ["남자머리 완성도가 탄탄했습니다", "남자머리 라인이 깔끔하게 잡혔습니다"]
+    },
+    "주차편함": {
+      yo: ["주차 걱정 없이 편하게 다녀왔어요", "방문할 때 수월해서 좋았어요"],
+      neyo: ["차 가져가도 주차 스트레스가 없네요", "주차 편한 것도 은근 큰 장점이네요"],
+      deorago: ["건물 주차 이용이 꽤 편리하더라고요", "차로 방문하기에도 부담 없더라고요"],
+      sumnida: ["건물 주차가 편해 방문이 수월했습니다", "차량 방문 시 주차가 편리했습니다"]
+    },
+    "투명가격": {
+      yo: ["추가 비용 걱정 없이 마음 편히 받았어요", "가격 안내가 명확해서 안심이 됐어요"],
+      neyo: ["비용 설명이 미리 깔끔해서 좋네요", "시술 전에 안내해 주셔서 부담이 없네요"],
+      deorago: ["가격을 투명하게 알려 주셔서 믿음이 가더라고요", "추가 비용 걱정 없이 깔끔하더라고요"],
+      sumnida: ["사전 가격 안내가 투명했습니다", "비용 안내가 명확해 부담이 없었습니다"]
     }
-    return pool[Math.abs(v) % pool.length];
+  };
+
+  function joinKoreanWith(items) {
+    if (items.length <= 1) return items[0] || "";
+    if (items.length === 2) {
+      var a = items[0];
+      var code = a.charCodeAt(a.length - 1);
+      var hasBatchim = (code >= 0xac00 && code <= 0xd7a3) ? ((code - 0xac00) % 28 !== 0) : false;
+      return a + (hasBatchim ? "이랑 " : "랑 ") + items[1];
+    }
+    return items.slice(0, -1).join(", ") + ", " + items[items.length - 1];
   }
 
   function addPeriod(s) {
@@ -634,118 +648,131 @@
 
   function generateReview() {
     var d = displayDesigner(state.designer);
-    var svc = state.services.join(", ");
+    var svc = joinKoreanWith(state.services);
     var tone = state.tone;
     var v = state.variant;
     var pros = state.pros;
 
-    var sentences = [];
+    // Distinct ending order per tone so consecutive sentences ALWAYS vary naturally
+    var orderByTone = {
+      "솔직 담백": ["sumnida", "yo", "neyo", "deorago"],
+      "편안한 일상": ["yo", "neyo", "deorago", "yo"],
+      "다정하고 꼼꼼": ["yo", "deorago", "neyo", "yo"],
+      "짧고 핵심만": ["yo", "sumnida", "neyo"]
+    };
+    var order = orderByTone[tone] || orderByTone["편안한 일상"];
 
-    // 1. Opening (방문 + 시술 natural flow in 1 sentence)
+    var sents = [];
+    var step = 0;
+
+    // 1. Natural opening sentence (방문 + 시술 seamlessly woven)
     if (tone === "솔직 담백") {
-      sentences.push(pick([
-        "그로잉살롱 세종점에 들러서 " + d + "께 " + svc + " 받고 왔습니다.",
-        "세종 어진동 그로잉살롱에서 " + d + "께 " + svc + " 시술 받았어요.",
-        "이번에 그로잉살롱 세종점 방문해서 " + d + "께 " + svc + " 받고 왔네요."
+      sents.push(pick([
+        "그로잉살롱 세종점에 들러 " + d + "께 " + svc + " 받고 왔습니다.",
+        "세종 어진동 그로잉살롱에서 " + d + "께 " + svc + " 시술받았습니다."
       ], v));
     } else if (tone === "다정하고 꼼꼼") {
-      sentences.push(pick([
+      sents.push(pick([
         "기분 전환 겸 그로잉살롱 세종점에 들러 " + d + "께 " + svc + " 받았어요.",
-        "그로잉살롱 세종점에서 " + d + "께 " + svc + " 시술받고 왔답니다.",
-        "이번에 그로잉살롱 세종점 다녀와서 " + d + "께 " + svc + " 받았네요."
+        "이번에 그로잉살롱 세종점에 다녀와서 " + d + "께 " + svc + " 받고 왔어요."
       ], v));
     } else if (tone === "짧고 핵심만") {
-      sentences.push(pick([
-        "그로잉살롱 세종점에서 " + d + "께 " + svc + " 받고 왔습니다.",
-        "세종 그로잉살롱, " + d + "께 " + svc + " 시술받았어요."
+      sents.push(pick([
+        "그로잉살롱 세종점에서 " + d + "께 " + svc + " 받고 왔어요.",
+        "세종 그로잉살롱, " + d + "께 " + svc + " 시술받고 왔습니다."
       ], v));
     } else {
-      sentences.push(pick([
-        "요즘 머리 정리할 때가 돼서 그로잉살롱 세종점 다녀왔어요. " + d + "께 " + svc + " 받았습니다.",
-        "그로잉살롱 세종점 들러서 " + d + "께 " + svc + " 받고 왔어요.",
-        "세종 어진동 그로잉살롱에서 " + d + "께 " + svc + " 받고 왔네요."
+      sents.push(pick([
+        "요즘 머리 정리할 때가 돼서 그로잉살롱 세종점 다녀왔어요.",
+        "그로잉살롱 세종점 들러서 " + d + "께 " + svc + " 받고 왔어요."
       ], v));
+      if (sents[0].indexOf(svc) === -1) {
+        sents.push(d + "께 " + svc + " 받았는데 생각보다 잘 어울리네요.");
+        step = 2; // next sentence shouldn't be neyo
+      }
     }
 
-    // Track last ending kind from the last sentence of opening
-    var openParts = sentences[0].split(/(?<=[.!?])\s+/);
-    var prevKind = endingKind(openParts[openParts.length - 1]);
+    // Determine initial ending family already used
+    var firstEnd = sents[sents.length - 1].indexOf("습니다.") !== -1 ? "sumnida"
+      : sents[sents.length - 1].indexOf("네요.") !== -1 ? "neyo" : "yo";
 
-    // 2. Pros woven in PAIRS (1st as connective clause, 2nd as ending) with varied endings!
-    var endPoolMap = tone === "솔직 담백" ? PRO_END_CALM : (tone === "짧고 핵심만" ? PRO_END_SHORT : PRO_END_NEUTRAL);
+    function nextFamily() {
+      for (var k = 0; k < order.length; k++) {
+        var fam = order[(step + k) % order.length];
+        if (fam !== firstEnd) {
+          step = (step + k + 1) % order.length;
+          firstEnd = fam;
+          return fam;
+        }
+      }
+      var fallback = firstEnd === "yo" ? "neyo" : "yo";
+      firstEnd = fallback;
+      return fallback;
+    }
 
+    // 2. Natural connectors weaving selected pros smoothly with ZERO double ~서!
+    var bridgeWords = ["", "게다가 ", "또 "];
     if (pros.length === 0) {
-      var fallbackPool = tone === "솔직 담백"
-        ? ["무리 없이 편안하게 진행되고 마무리까지 깔끔했습니다", "전체적으로 부담 없고 밸런스가 단정하더라고요"]
-        : (tone === "짧고 핵심만"
-          ? ["전체적으로 깔끔하게 마무리됐어요", "부담 없이 무난하게 잘 나왔습니다"]
-          : ["편안한 분위기에서 시술 마치고 깔끔하게 마무리됐어요", "전체적으로 자연스럽고 부담이 없더라고요"]);
-      var fb = pickDifferentEnding(fallbackPool, prevKind, v);
-      sentences.push(addPeriod(fb));
-      prevKind = endingKind(fb);
+      var fam0 = nextFamily();
+      var noPro = {
+        sumnida: "전반적으로 무리 없이 편안했고 마무리도 깔끔했습니다.",
+        yo: "전반적으로 편안한 분위기에서 깔끔하게 마무리됐어요.",
+        neyo: "전체적으로 부담 없고 밸런스가 단정하네요.",
+        deorago: "생각보다 훨씬 편안하고 자연스럽게 나오더라고요."
+      };
+      sents.push(noPro[fam0]);
     } else {
       var maxPairs = tone === "짧고 핵심만" ? 2 : 3;
-      var pairCount = 0;
-      for (var i = 0; i < pros.length && pairCount < maxPairs; i += 2) {
-        var first = pros[i];
-        var second = pros[i + 1];
-        if (second) {
-          var mid = pick(PRO_MID[first], v + i);
-          var tail = pickDifferentEnding(endPoolMap[second], prevKind, v + i + 1);
-          var combined = mid + " " + tail;
-          sentences.push(addPeriod(combined));
-          prevKind = endingKind(tail);
+      var pairIdx = 0;
+      for (var i = 0; i < pros.length && pairIdx < maxPairs; i += 2) {
+        var p1 = pros[i];
+        var p2 = pros[i + 1];
+        var fam = nextFamily();
+        var prefix = pairIdx > 0 ? bridgeWords[Math.min(pairIdx, bridgeWords.length - 1)] : "";
+        if (p2) {
+          var c = pick(PRO_CONN[p1], v + i);
+          var e = pick(PRO_CLAUSE_NO_SEO[p2][fam], v + i + 1);
+          sents.push(addPeriod(prefix + c + " " + e));
         } else {
-          var single = pickDifferentEnding(endPoolMap[first], prevKind, v + i);
-          sentences.push(addPeriod(single));
-          prevKind = endingKind(single);
+          var single = pick(PRO_CLAUSE_NO_SEO[p1][fam], v + i);
+          sents.push(addPeriod(prefix + single));
         }
-        pairCount += 1;
+        pairIdx += 1;
       }
       if (pros.length > maxPairs * 2) {
-        var extra = pros.slice(maxPairs * 2);
-        var extraLine = joinList(extra) + (prevKind === "yo" ? " 부분도 무난했어요." : " 부분도 괜찮더라고요.");
-        sentences.push(extraLine);
-        prevKind = endingKind(extraLine);
+        var rest = pros.slice(maxPairs * 2);
+        var restFam = nextFamily();
+        var restTail = restFam === "neyo" ? " 부분도 좋네요." : restFam === "deorago" ? " 부분도 괜찮더라고요." : " 부분도 무난했어요.";
+        sents.push(joinKoreanWith(rest) + restTail);
       }
     }
 
-    // 3. Natural closing line guaranteed to differ from previous ending!
-    var closingPool;
-    if (tone === "솔직 담백") {
-      closingPool = [
-        "다음에 머리 정리할 때도 다시 방문하려고요.",
-        "세종에서 미용실 찾으신다면 한 번 참고해 보세요.",
-        "재방문 의사 충분히 생길 만큼 깔끔한 경험이었습니다.",
-        "근처에서 무난하고 깔끔한 곳 찾으시면 괜찮을 듯하네요."
-      ];
-    } else if (tone === "짧고 핵심만") {
-      closingPool = [
-        "다음에도 재방문할 생각입니다.",
-        "세종 미용실 찾으시면 들러 보셔도 좋아요.",
-        "전체적으로 다시 가고 싶은 곳이네요."
-      ];
-    } else if (tone === "다정하고 꼼꼼") {
-      closingPool = [
-        "근처 미용실 찾으시는 분께도 편하게 권해 보고 싶어요.",
-        "머리 할 때가 오면 또 들르고 싶은 곳이네요.",
-        "기분 좋게 마무리돼서 다음 방문도 기대됩니다."
-      ];
-    } else {
-      closingPool = [
-        "다음에도 머리 할 때 편하게 다시 찾으려고요.",
-        "세종에서 미용실 고민 중이시면 한 번 들러 보셔도 좋을 것 같네요.",
-        "근처 오실 일 있으면 편하게 가 보셔도 괜찮을 듯해요."
-      ];
+    // 3. Natural closing line guaranteed different ending family
+    var closingFam = nextFamily();
+    var closingByFam = {
+      yo: ["다음에 머리 할 때도 다시 찾으려고요.", "근처 오실 일 있으면 편하게 들러 보세요."],
+      neyo: ["재방문하고 싶은 곳이 하나 늘었네요.", "다음에도 여기로 올 것 같네요."],
+      deorago: ["머리 정리할 때마다 생각날 곳 같더라고요.", "다음 방문도 은근 기대되더라고요."],
+      sumnida: ["다음에도 재방문할 생각입니다.", "세종에서 미용실 찾으시면 참고해 보셔도 좋겠습니다."]
+    };
+    if (tone === "다정하고 꼼꼼" && closingFam === "yo") {
+      closingByFam.yo = ["머리 할 때가 오면 또 들르고 싶은 곳이에요.", "근처 미용실 찾으시는 분께도 편하게 권해 보고 싶어요."];
     }
-    sentences.push(pickDifferentEnding(closingPool, prevKind, v + 3));
+    sents.push(pick(closingByFam[closingFam], v + 5));
 
-    var text = sentences.join("\n");
+    // Join as ONE natural flowing paragraph (break into 2 paragraphs only if 4+ sentences)
+    var text;
+    if (sents.length >= 4 && tone !== "짧고 핵심만") {
+      var splitAt = 2;
+      text = sents.slice(0, splitAt).join(" ") + "\n\n" + sents.slice(splitAt).join(" ");
+    } else {
+      text = sents.join(" ");
+    }
 
-    // Trim cleanly if over 250 chars
-    while (text.length > 250 && sentences.length > 3) {
-      sentences.splice(sentences.length - 2, 1);
-      text = sentences.join("\n");
+    // Safety trim <= 250 chars
+    while (text.length > 250 && sents.length > 3) {
+      sents.splice(sents.length - 2, 1);
+      text = sents.join(" ");
     }
     if (text.length > 250) {
       text = text.slice(0, 249) + "…";
