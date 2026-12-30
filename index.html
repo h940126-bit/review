@@ -635,8 +635,14 @@
   function addPeriod(s) {
     var t = s.trim();
     if (!t) return t;
-    if (/[.!?~…]$/.test(t)) return t;
+    if (/[.!?~…^\)]$/.test(t) || /(ㅎㅎ|ㅋㅋ|\^\^|:\)|;\))$/.test(t)) return t;
     return t + ".";
+  }
+
+  function applyTextEmoticon(sentence, emo) {
+    if (!emo) return sentence;
+    var t = sentence.trim().replace(/\.+$/, "");
+    return t + emo;
   }
 
   function hasBanned(text) {
@@ -662,6 +668,31 @@
     };
     var order = orderByTone[tone] || orderByTone["편안한 일상"];
 
+    // Authentic Korean text emoticons (NO Unicode emojis)
+    var emoByTone = {
+      "솔직 담백": {
+        open: ["", ""],
+        mid: ["", " ^^", " ㅎㅎ"],
+        close: [" ^^", " :)", "~"]
+      },
+      "편안한 일상": {
+        open: ["~", " ^^", ""],
+        mid: [" ㅎㅎ", " ^^", "~"],
+        close: [" ^^", " ㅎㅎ", " :)", "~"]
+      },
+      "다정하고 꼼꼼": {
+        open: [" ^^", "~", " :)"],
+        mid: [" ^^", " ㅎㅎ", " :)"],
+        close: [" ^^", " :)", " ㅎㅎ"]
+      },
+      "짧고 핵심만": {
+        open: ["", ""],
+        mid: ["", ""],
+        close: [" ^^", " ㅎㅎ", " :)"]
+      }
+    };
+    var emoSet = emoByTone[tone] || emoByTone["편안한 일상"];
+
     var sents = [];
     var step = 0;
 
@@ -672,29 +703,30 @@
         "세종 어진동 그로잉살롱에서 " + d + "께 " + svc + " 시술받았습니다."
       ], v));
     } else if (tone === "다정하고 꼼꼼") {
-      sents.push(pick([
-        "기분 전환 겸 그로잉살롱 세종점에 들러 " + d + "께 " + svc + " 받았어요.",
-        "이번에 그로잉살롱 세종점에 다녀와서 " + d + "께 " + svc + " 받고 왔어요."
-      ], v));
+      sents.push(applyTextEmoticon(pick([
+        "기분 전환 겸 그로잉살롱 세종점에 들러 " + d + "께 " + svc + " 받았어요",
+        "이번에 그로잉살롱 세종점에 다녀와서 " + d + "께 " + svc + " 받고 왔어요"
+      ], v), pick(emoSet.open, v)));
     } else if (tone === "짧고 핵심만") {
       sents.push(pick([
         "그로잉살롱 세종점에서 " + d + "께 " + svc + " 받고 왔어요.",
         "세종 그로잉살롱, " + d + "께 " + svc + " 시술받고 왔습니다."
       ], v));
     } else {
-      sents.push(pick([
-        "요즘 머리 정리할 때가 돼서 그로잉살롱 세종점 다녀왔어요.",
-        "그로잉살롱 세종점 들러서 " + d + "께 " + svc + " 받고 왔어요."
-      ], v));
+      var openLine = pick([
+        "요즘 머리 정리할 때가 돼서 그로잉살롱 세종점 다녀왔어요",
+        "그로잉살롱 세종점 들러서 " + d + "께 " + svc + " 받고 왔어요"
+      ], v);
+      sents.push(applyTextEmoticon(openLine, pick(emoSet.open, v)));
       if (sents[0].indexOf(svc) === -1) {
-        sents.push(d + "께 " + svc + " 받았는데 생각보다 잘 어울리네요.");
+        sents.push(applyTextEmoticon(d + "께 " + svc + " 받았는데 생각보다 잘 어울리네요", " " + pick(["ㅎㅎ", "^^", ":)"], v + 1)));
         step = 2; // next sentence shouldn't be neyo
       }
     }
 
     // Determine initial ending family already used
-    var firstEnd = sents[sents.length - 1].indexOf("습니다.") !== -1 ? "sumnida"
-      : sents[sents.length - 1].indexOf("네요.") !== -1 ? "neyo" : "yo";
+    var firstEnd = sents[sents.length - 1].indexOf("습니다") !== -1 ? "sumnida"
+      : sents[sents.length - 1].indexOf("네요") !== -1 ? "neyo" : "yo";
 
     function nextFamily() {
       for (var k = 0; k < order.length; k++) {
@@ -729,14 +761,23 @@
         var p2 = pros[i + 1];
         var fam = nextFamily();
         var prefix = pairIdx > 0 ? bridgeWords[Math.min(pairIdx, bridgeWords.length - 1)] : "";
+        var line;
         if (p2) {
           var c = pick(PRO_CONN[p1], v + i);
           var e = pick(PRO_CLAUSE_NO_SEO[p2][fam], v + i + 1);
-          sents.push(addPeriod(prefix + c + " " + e));
+          line = addPeriod(prefix + c + " " + e);
         } else {
           var single = pick(PRO_CLAUSE_NO_SEO[p1][fam], v + i);
-          sents.push(addPeriod(prefix + single));
+          line = addPeriod(prefix + single);
         }
+        // Add ONE subtle text emoticon on the first pro sentence when natural (avoid stacking with opening)
+        if (pairIdx === 0 && tone !== "짧고 핵심만") {
+          var midEmo = pick(emoSet.mid, v + i + 2);
+          if (midEmo && fam !== "sumnida") {
+            line = applyTextEmoticon(line, midEmo);
+          }
+        }
+        sents.push(line);
         pairIdx += 1;
       }
       if (pros.length > maxPairs * 2) {
@@ -747,18 +788,24 @@
       }
     }
 
-    // 3. Natural closing line guaranteed different ending family
+    // 3. Natural closing line guaranteed different ending family + warm text emoticon
     var closingFam = nextFamily();
     var closingByFam = {
-      yo: ["다음에 머리 할 때도 다시 찾으려고요.", "근처 오실 일 있으면 편하게 들러 보세요."],
-      neyo: ["재방문하고 싶은 곳이 하나 늘었네요.", "다음에도 여기로 올 것 같네요."],
-      deorago: ["머리 정리할 때마다 생각날 곳 같더라고요.", "다음 방문도 은근 기대되더라고요."],
-      sumnida: ["다음에도 재방문할 생각입니다.", "세종에서 미용실 찾으시면 참고해 보셔도 좋겠습니다."]
+      yo: ["다음에 머리 할 때도 다시 찾으려고요", "근처 오실 일 있으면 편하게 들러 보세요"],
+      neyo: ["재방문하고 싶은 곳이 하나 늘었네요", "다음에도 여기로 올 것 같네요"],
+      deorago: ["머리 정리할 때마다 생각날 곳 같더라고요", "다음 방문도 은근 기대되더라고요"],
+      sumnida: ["다음에도 재방문할 생각입니다", "세종에서 미용실 찾으시면 참고해 보셔도 좋겠습니다"]
     };
     if (tone === "다정하고 꼼꼼" && closingFam === "yo") {
-      closingByFam.yo = ["머리 할 때가 오면 또 들르고 싶은 곳이에요.", "근처 미용실 찾으시는 분께도 편하게 권해 보고 싶어요."];
+      closingByFam.yo = ["머리 할 때가 오면 또 들르고 싶은 곳이에요", "근처 미용실 찾으시는 분께도 편하게 권해 보고 싶어요"];
     }
-    sents.push(pick(closingByFam[closingFam], v + 5));
+    var closeEmo = pick(emoSet.close, v + 3);
+    if (closingFam === "sumnida" && (closeEmo === " ㅎㅎ" || closeEmo === "~")) {
+      closeEmo = " ^^";
+    }
+    var closeLine = pick(closingByFam[closingFam], v + 5);
+    closeLine = applyTextEmoticon(closeLine, closeEmo);
+    sents.push(closeLine);
 
     // Join as ONE natural flowing paragraph (break into 2 paragraphs only if 4+ sentences)
     var text;
@@ -768,6 +815,9 @@
     } else {
       text = sents.join(" ");
     }
+
+    // Clean any accidental double spaces before emoticons
+    text = text.replace(/  +/g, " ");
 
     // Safety trim <= 250 chars
     while (text.length > 250 && sents.length > 3) {
